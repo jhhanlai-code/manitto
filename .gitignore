@@ -1,0 +1,17 @@
+.tooling/
+node_modules/
+dist/
+release/
+test-results/
+playwright-report/
+supabase/.temp/
+.env
+.env.*
+*.exe
+*.zip
+data/
+backup/
+activities.json
+online-url.txt
+마니또-백업*.json
+*.pdf

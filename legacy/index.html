@@ -1,0 +1,495 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우리 반 비밀친구</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2fa;color:#322941;font:16px 'Malgun Gothic',sans-serif}header{background:#674b98;color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{margin:0;font-size:26px}small{opacity:.8}main{max-width:1150px;margin:auto;padding:24px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;background:#e6ddf5;color:#38275b;padding:10px 15px;cursor:pointer}button:hover{filter:brightness(.94)}button.primary{background:#7652b2;color:white}button.danger{background:#f8dce2;color:#96334b}button:disabled{opacity:.4;cursor:default}input,select,textarea{border:1px solid #d3c9e0;border-radius:7px;padding:9px;background:white;max-width:100%}textarea{width:100%;min-height:100px}section{background:white;border-radius:17px;padding:24px;box-shadow:0 5px 22px #48316b0b;margin-bottom:16px}h2{margin-top:0}label{display:inline-block;margin:5px 12px 5px 0}.line{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #eee;text-align:left}th{background:#f2edf8} .hint{color:#71647e;font-size:14px}.hero{text-align:center;padding:38px;background:#f2eafa;border-radius:15px}.big{font-size:clamp(32px,7vw,85px);font-weight:bold;color:#6845a1;margin:24px}.status{font-size:13px;color:#fff} .sheet{width:190mm;height:277mm;background:white;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);margin:15px auto;box-shadow:0 1px 8px #bbb}.ticket{border:1px dashed #aaa;padding:5mm;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2mm;overflow:hidden;overflow-wrap:anywhere}.ticket b{font-size:23px;color:#6845a1}.ticket .mini{font-size:12px}.ticket.gray b,.ticket.gray{color:#111}.ticket.pink{background:#fff0f5}.ticket.green{background:#edf9f2}.printarea{overflow:auto}#notice{min-height:22px;color:#8a3d67} @page{size:A4 portrait;margin:10mm}@media print{body{background:white}header,nav,#notice,.no-print{display:none!important}main,section{margin:0;padding:0;max-width:none;box-shadow:none}body.printing #view> :not(.printarea){display:none!important}.printarea{overflow:visible}.sheet{width:190mm;height:276mm;margin:0;box-shadow:none;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}.sheet:last-child{break-after:auto;page-break-after:auto}} @media(max-width:650px){header{flex-wrap:wrap}main{padding:12px}section{padding:14px}td,th{padding:6px}}
+#online{color:white}dialog{border:1px solid #d3c9e0;border-radius:14px;color:#322941;max-width:min(90vw,32rem)}dialog::backdrop{background:#24193888}dialog form{display:grid;gap:8px}dialog label{display:grid;margin:0} .ticket code{font-size:16px;letter-spacing:.08em;font-weight:700}
+[hidden]{display:none!important}header{padding-block:14px}header .line{margin:0}#status{margin-left:auto}
+#activity-banner{background:#e9dff9;border:1px solid #dbccf0;border-radius:18px;padding:22px 26px;margin-bottom:14px}
+#activity-banner span{display:block;color:#583c83;font-weight:700}#activity-banner h2{font-size:clamp(30px,5vw,52px);line-height:1.12;margin:5px 0 8px;overflow-wrap:anywhere}
+#activity-banner p{margin:0;color:#5c487d}nav{margin-bottom:8px;align-items:center}nav button{font-weight:700}
+#notice:empty{display:none}#notice:not(:empty){margin:10px 0}.activity-list{display:grid;gap:12px}.activity-item{padding:14px 16px;margin:0;border:1px solid #e3d9f2;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-wrap:anywhere}.activity-item h3{font-size:1.3rem;margin:0 0 4px}
+.pin-bulk{margin-left:5px;padding:6px 8px;font-weight:700}.table-scroll{overflow:auto}.record{padding:10px 0;border-bottom:1px solid #e3d9f2}.record p,.mission-paper p{white-space:pre-wrap;overflow-wrap:anywhere}.record summary{cursor:pointer;font-weight:700}.mission-paper article{break-inside:avoid;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #ccc}
+.ticket{padding:4mm;gap:1.2mm}.ticket.with-qr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:2mm;text-align:left}.ticket img{width:24mm;height:24mm}.ticket b{font-size:18px}.ticket .mini{font-size:11px}
+@media print{#activity-banner,dialog{display:none!important}body:not(.printing) #view{display:none!important}.mission-paper{padding:0}.ticket img{print-color-adjust:exact}}
+</style><header><div><h1>♥ 우리 반 비밀친구</h1><small>작은 배려로 따뜻한 우리 반을 만들어요 · v2.2.0 · 오프라인 교사용</small></div><div class="status" id="status" role="status"></div><div class="line"><a id="online" hidden target="_blank" rel="noopener noreferrer">온라인 교사 관리</a><button onclick="quit()">프로그램 종료</button></div></header><main><div id="activity-banner" hidden></div><nav id="nav"></nav><div id="notice" role="status"></div><section id="view"></section></main><dialog id="editor"></dialog><script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const uid=()=>crypto.randomUUID();let db={activities:[],active:null,admin:null}, tab='활동 관리', unlocked=false, pending=Promise.resolve(), timer, revealIndex=0, visible=false;const names=['칭찬하기','먼저 인사하기','응원 편지 쓰기','장점 찾기','감사 표현하기','정리 돕기','친절한 말 건네기','이야기 들어주기','준비물 챙기기 응원','함께 웃기','좋은 점 말하기','양보하기','격려하기','친구 의견 존중하기','함께 놀이하기','친구 기다려주기','수업 준비 돕기','실수 이해하기','따뜻한 인사','친구 발표 응원','친구의 노력 칭찬','고마운 일 기록','밝은 미소','친구의 취미 물어보기','조용히 배려하기','힘든 일 들어주기','친구에게 좋은 하루 빌기','친구의 작품 칭찬','모둠 활동 돕기','친구의 생각 인정하기','부드럽게 말하기','친구의 성공 축하','차례 지키기','친구가 말할 때 집중','친구에게 용기 주기','친구의 선택 존중','함께 책 읽기','친구에게 좋은 질문','친구의 친절 기억','친구에게 감사 쪽지','친구의 새로운 도전 응원','친구와 협력하기','친구의 기분 살피기','친구에게 부담 주지 않기','친구에게 공간 양보','친구의 노력 알아주기','친구에게 희망의 말','친구를 공평하게 대하기','따뜻한 말 한마디','마지막 감사 카드'];
+let pinVault, issuingPins=false, printRevision=0;
+const a=()=>db.activities.find(x=>x.id===db.active);const person=id=>a()?.students.find(s=>s.id===id);const label=id=>{let s=person(id);return s?`${s.no}번 ${s.name}`:'—'};function msg(t){$('notice').textContent=t}function save(requireSuccess=false){
+  const data=JSON.stringify(db);
+  pending=pending.catch(()=>{}).then(async()=>{
+    const response=await fetch('data',{method:'POST',body:data});
+    if(!response.ok)throw Error('저장 실패');
+    $('status').textContent='저장 완료';
+  });
+  const result=pending.catch(error=>{msg('저장 오류 · '+error.message);if(requireSuccess)throw error;});
+  return result;
+}
+function setTab(t){msg('');clearTimeout(timer);visible=false;tab=t;render()}
+const activityTabs=['활동 개요','참여자 등록','마니또 추첨','활동 및 미션','수행 기록','마니또 추리 관리','결과 인쇄','최종 공개'];
+function nav(){
+  const tabs=tab==='활동 관리'||!a()||!unlocked
+    ? ['활동 관리',...(!unlocked&&a()?['비밀친구 확인','마니또 추리']:[]),'사용 방법']
+    : ['활동 관리',...activityTabs];
+  $('nav').innerHTML=tabs.map(t=>'<button '+(t===tab?'class="primary" aria-current="page" ':'')+'onclick="setTab(\''+t+'\')">'+t+'</button>').join('');
+  const banner=$('activity-banner'),activity=a();
+  banner.hidden=!activity||tab==='활동 관리'||tab==='사용 방법';
+  banner.innerHTML=banner.hidden?'':'<span>'+ (unlocked?'선택한 활동':'마니또 활동') +'</span><h2>'+esc(activity.name)+'</h2><p>'+esc(activity.start||'시작일 미정')+' ~ '+esc(activity.end||'종료일 미정')+' · '+activity.students.filter(s=>!s.exclude).length+'명</p>';
+}
+function activityList(v){
+  v.innerHTML='<h2>마니또 활동 관리</h2><div class="line"><button class="primary" onclick="newActivity()">마니또 추가</button><button onclick="importBackup()">백업 불러오기</button><button onclick="exportBackup()">백업 저장</button><button onclick="setTab(\'환경설정\')">교사 설정</button></div><div class="activity-list">'+
+    (db.activities.map(y=>'<article class="activity-item"><div><h3>'+esc(y.name)+'</h3><span class="hint">'+esc(y.start||'기간 미정')+(y.end?' ~ '+esc(y.end):'')+' · '+y.students.filter(s=>!s.exclude).length+'명</span></div><button onclick="openActivity(\''+y.id+'\')">관리 열기</button></article>').join('')||'<p>마니또 추가를 눌러 첫 활동을 만드세요.</p>')+'</div>';
+}
+function overview(v,x){
+  const url=activityURL(x.studentURL);
+  v.innerHTML='<h2>활동 개요</h2><p>참여 명단을 확인하고 추첨한 뒤, 학생에게 미션과 비밀 카드를 배부하세요.</p>'+
+    '<div class="line"><button class="primary" onclick="setTab(\'참여자 등록\')">참여자 등록 열기</button><button onclick="setTab(\'활동 및 미션\')">미션 배부</button><button onclick="setTab(\'수행 기록\')">학생별 수행 기록</button></div>'+
+    '<div class="line"><button onclick="editActivity(\''+x.id+'\')">활동 수정</button><button onclick="duplicate(\''+x.id+'\')">활동 복제</button><button class="danger" onclick="deleteActivity(\''+x.id+'\')">활동 삭제</button></div>'+
+    '<h3>학생 접속 QR</h3><p class="hint">'+(url?'연결한 주소 '+esc(url):'웹 교사 화면에서 복사한 학생 활동 링크를 연결하세요.')+'</p>'+
+    '<button onclick="editStudentURL()">학생 접속 링크 설정</button> '+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">학생 페이지 열기</a> · '+
+      '<a href="'+esc(teacherActivityURL(url))+'" target="_blank" rel="noopener noreferrer">웹에서 이 활동 관리</a>':'');
+}
+function teacherActivityURL(raw){
+  const url=new URL(raw),id=url.searchParams.get('activity');
+  url.search=new URLSearchParams({manage:id}).toString();
+  return url.href;
+}
+function activityURL(raw){
+  if(typeof raw!=='string'||!raw||raw.length>512)return '';
+  try{
+    const url=new URL(raw);
+    if(url.protocol==='https:'&&!url.username&&!url.password&&!url.hash&&[...url.searchParams].length===1&&
+      /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(url.searchParams.get('activity')))return url.href;
+  }catch{}
+  return '';
+}
+function editStudentURL(){
+  const x=a();
+  openEditor('학생 접속 링크 설정',[['studentURL','웹 교사 화면의 학생 참여 링크 (HTTPS)','url',x.studentURL]],values=>{
+    const raw=values.studentURL.trim(),url=activityURL(raw);
+    if(raw&&!url)throw Error('웹 교사 화면의 활동별 학생 참여 링크를 그대로 붙여 넣으세요.');
+    x.studentURL=url;
+    commit();
+  });
+}
+function missionSheet(){
+  const x=a(),wrapper=document.createElement('div');
+  wrapper.className='printarea mission-paper';
+  wrapper.innerHTML='<h2>'+esc(x.name)+' · 미션 안내</h2><p>이름 ____________________</p>'+
+    sortedMissions(x).map(({m})=>'<article><h3>□ '+esc(m.title)+'</h3><p>'+esc(m.content)+'</p>'+'<p>'+esc(missionPeriodText(m))+'</p>'+'</article>').join('');
+  $('view').append(wrapper);
+  try{printView();}
+  finally{wrapper.remove();}
+}
+function koreaToday(now=new Date()){
+  return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+}
+function timestamp(now=new Date()){
+  const time=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);
+  return koreaToday(now)+'_'+time.replaceAll(':','');
+}
+function sortedMissions(activity){
+  return activity.missions.map((m,i)=>({m,i})).sort((a,b)=>(a.m.date||'9999-12-31').localeCompare(b.m.date||'9999-12-31'));
+}
+function missionPeriodText(m){
+  if(!m.date)return '일정 미정';
+  return m.endDate&&m.endDate!==m.date?m.date+' ~ '+m.endDate:m.date+' · 당일';
+}
+function guessView(x){
+  const active=x.students.filter(s=>!s.exclude);
+  const submitted=active.filter(s=>!!x.guesses[s.id]).length;
+  return '<h2>학생별 마니또 추리</h2><p class="hint">'+submitted+'/'+active.length+'명 기록 제출</p>'+
+    (active.map(s=>{
+      const guess=x.guesses[s.id],actual=Object.keys(x.pairs).find(id=>x.pairs[id]===s.id);
+      return '<details class="record"><summary>'+esc(label(s.id))+' · '+(guess?'예상 '+esc(label(guess.id)):'미제출')+'</summary>'+
+        (actual?'<p>실제 마니또 '+esc(label(actual))+'</p>':'')+
+        (guess?'<p>'+esc(guess.reason)+'</p>'+(actual?'<p>'+(actual===guess.id?'일치':'불일치')+'</p>':''):'')+'</details>';
+    }).join('')||'<p>등록된 학생이 없습니다.</p>');
+}
+function recordsView(x){
+  const active=x.students.filter(s=>!s.exclude);
+  return '<h2>학생별 마니또 수행 기록</h2><p class="hint">교사가 관찰한 내용을 적고, 이 PC에서 기록된 비밀친구 확인을 살펴봅니다. 온라인 학생 기록은 웹 교사 화면에서 확인하세요.</p>'+
+    (active.map(s=>{
+      const entry=s.progress||{};
+      return '<details class="record"><summary>'+esc(label(s.id))+' · '+(entry.done?'완료':'진행 중')+' · '+(x.confirmed[s.id]?'비밀친구 확인':'미확인')+'</summary>'+
+        '<button onclick="editProgress(\''+s.id+'\')">수행 기록 작성</button><p>'+esc(entry.note)+'</p></details>';
+    }).join('')||'<p>등록된 학생이 없습니다.</p>');
+}
+function editProgress(id){
+  const student=person(id),entry=student.progress||{};
+  openEditor('수행 기록 · '+label(id),[['note','학생 수행 과정','textarea',entry.note],['done','완료 여부','checkbox',entry.done]],values=>{
+    student.progress={note:values.note.trim(),done:values.done==='on'};
+    commit();
+  });
+}
+async function hash(p,s){let key=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);let bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(s),iterations:120000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('')}async function auth(){
+  if(unlocked)return true;
+  try{
+    const first=!db.admin;
+    const p=prompt(first?'교사 관리자 비밀번호 설정 (4자 이상)':'교사 관리자 비밀번호');
+    if(p===null||first&&p.length<4)return false;
+    if(!first&&await hash(p,db.admin.s)!==db.admin.h){msg('비밀번호가 맞지 않습니다.');return false;}
+    if(first){
+      const s=uid();
+      db.admin={s,h:await hash(p,s)};
+      try{await save(true);}catch(error){db.admin=null;throw error;}
+    }
+    pinVault=await cardKey(p,db.admin.s);
+    unlocked=true;
+    return true;
+  }catch(error){msg(error.message);return false;}
+}
+function lockTeacher(){unlocked=false;pinVault=undefined;setTab(a()?'비밀친구 확인':'활동 관리');}
+function guard(){return '<p>교사 전용 기능입니다.</p><button class="primary" onclick="auth().then(ok=>{if(ok)render()})">교사 화면 열기</button>'}function makeActivity(name){return {id:uid(),name,start:'',end:'',publicDate:'',desc:'',students:[],pairs:{},locked:false,confirmed:{},guesses:{},missions:[],rules:{mutual:true,previous:false,cross:false,blocked:[],fixed:[]},print:{design:'기본형',note:'친구에게 따뜻한 마음을 전해요.',title:'우리 반 비밀친구'},hide:10}}
+function render(){printRevision++;nav();let x=a(),v=$('view');if(!['비밀친구 확인','마니또 추리','사용 방법'].includes(tab)&&!unlocked){v.innerHTML=guard();return}if(tab==='활동 관리'){activityList(v);return}if(tab==='활동 개요'&&x){overview(v,x);return}if(tab==='환경설정'&&!x){v.innerHTML='<h2>교사 설정</h2><button onclick="changePassword()">관리자 비밀번호 변경</button> <button onclick="lockTeacher()">교사 화면 잠금</button>';return}
+if(tab==='사용 방법'){v.innerHTML='<h2>사용 방법</h2><p>교사 비밀번호 설정 → 활동 추가 → 참여자 등록 → 추첨 → 결과 인쇄 또는 학생 PIN 확인 → 미션 → 최종 공개 순서로 사용하세요.</p><p>학생 확인 전 교실 TV 화면 복제를 끄세요. 인쇄는 A4, 배율 100%, 머리글/바닥글 해제로 설정하세요. PDF는 인쇄 창에서 PDF로 저장을 선택하세요.</p><p>데이터는 실행 파일 옆 data 폴더에 저장됩니다. 백업은 교사만 보관하세요. 프로그램 종료 버튼으로 서버를 종료하세요.</p>';return}if(!x){v.innerHTML='<p>먼저 교사 화면에서 활동을 추가해 주세요.</p>';return}let active=x.students.filter(s=>!s.exclude);if(tab==='참여자 등록'){v.innerHTML=`<h2>참여자 등록</h2><p class="hint">한 줄에 이름 하나 또는 번호,이름,성별(M/F)을 입력하세요. 동명이인은 번호로 구분합니다.</p><textarea id="bulk" placeholder="1,김하늘,F&#10;2,이바다,M"></textarea><div class="line"><button class="primary" onclick="addBulk()">명단 등록</button><button onclick="loadList()">명단 파일 불러오기</button><button onclick="download('명단양식.csv','번호,이름,성별\\r\\n1,김하늘,F\\r\\n2,이바다,M')">양식 저장</button><button onclick="copyRoster()">이전 명단 복사</button><button onclick="saveRoster()">명단 저장하기</button><button class="danger" onclick="clearRoster()">명단 일괄 삭제</button></div><div class="table-scroll"><table><thead><tr><th>번호</th><th>이름</th><th>성별</th><th>제외</th><th>PIN <button type="button" class="pin-bulk" onclick="bulkPins()" ${active.length?"":"disabled"}>일괄 설정</button></th><th>관리</th></tr></thead><tbody>${x.students.map((s,i)=>`<tr><td>${s.no}</td><td>${esc(s.name)}</td><td>${esc(s.gender||'—')}</td><td><input type="checkbox" ${s.exclude?'checked':''} onchange="exclude('${s.id}',this.checked)"></td><td><button onclick="pin('${s.id}')">${s.pin?.sealed?'재설정':s.pin?'재발급':'설정'}</button></td><td><button onclick="editStudent('${s.id}')">수정</button> <button onclick="move(${i},-1)">↑</button> <button onclick="move(${i},1)">↓</button> <button class="danger" onclick="removeStudent('${s.id}')">삭제</button></td></tr>`).join('')}</tbody></table></div>`}else if(tab==='마니또 추첨'){v.innerHTML=`<h2>마니또 추첨</h2><p>참여 ${active.length}명 · ${x.locked?'🔒 결과 잠금':'편집 가능'}</p><label><input type="checkbox" ${x.rules.mutual?'checked':''} onchange="rule('mutual',this.checked)"> 서로 뽑기 방지</label><label><input type="checkbox" ${x.rules.previous?'checked':''} onchange="rule('previous',this.checked)"> 이전 활동 중복 방지</label><label><input type="checkbox" ${x.rules.cross?'checked':''} onchange="rule('cross',this.checked)"> 남녀 교차</label><div class="line"><button onclick="editRules('blocked')">연결 제한 설정</button><button onclick="editRules('fixed')">직접 지정 설정</button><button class="primary" onclick="draw()">🎲 추첨하기</button><button onclick="toggleLock()">${x.locked?'잠금 해제':'결과 잠금'}</button></div><table><tr><th>학생</th><th>챙겨줄 친구</th><th>확인</th></tr>${active.map(s=>`<tr><td>${esc(label(s.id))}</td><td>${esc(label(x.pairs[s.id]))}</td><td>${x.confirmed[s.id]?'확인 완료':'미확인'}</td></tr>`).join('')}</table>`}else if(tab==='비밀친구 확인'||tab==='마니또 추리'){v.innerHTML=`<h2>${tab}</h2><p class="hint">개인 확인 전 교실 TV 또는 전자칠판 화면 복제를 꺼 주세요.</p><div class="hero"><select id="student">${active.map(s=>`<option value="${s.id}">${esc(label(s.id))}</option>`).join('')}</select> <input id="pinInput" type="password" placeholder="개인 PIN" autocomplete="off"><div id="secret" class="big">✉</div><div id="secretActions"><button class="primary" onclick="studentCheck()">${tab==='비밀친구 확인'?'비밀 편지 열기':'추리하기'}</button></div></div>`}else if(tab==='수행 기록'){v.innerHTML=recordsView(x);}else if(tab==='마니또 추리 관리'){v.innerHTML=guessView(x);}
+else if(tab==='활동 및 미션'){v.innerHTML=`<h2>활동 및 미션</h2><div class="line"><button class="primary" onclick="addMission()">＋ 미션 직접 추가</button><select id="preset">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select><button onclick="presetMission()">기본 미션 추가</button><button onclick="randomMission()">랜덤 미션</button><button onclick="missionSheet()" ${x.missions.length?"":"disabled"}>미션 배부용 인쇄</button></div>${sortedMissions(x).map(({m,i})=>`<section><b>${esc(m.title)}</b> · ${esc(missionPeriodText(m))}<p>${esc(m.content)}</p><label><input type="checkbox" ${m.done?'checked':''} onchange="a().missions[${i}].done=this.checked;save()"> 수행 완료</label><button onclick="editMission(${i})">수정</button> <button onclick="duplicateMission(${i})">복제</button> <button class="danger" onclick="if(confirm('삭제할까요?')){a().missions.splice(${i},1);save();render()}">삭제</button></section>`).join('')}`}else if(tab==='결과 인쇄'){v.innerHTML=`<div class="no-print"><h2>선정 결과 인쇄 · A4 8분할</h2><div class="line"><select id="design" onchange="a().print.design=this.value;save();preview()">${['기본형','캐릭터형','비밀 편지형','흑백 절약형'].map(n=>`<option ${x.print.design===n?'selected':''}>${n}</option>`).join('')}</select><select id="order" onchange="preview()"><option>번호순</option><option>이름순</option><option>무작위순</option></select><button onclick="printSettings()">문구 수정</button><button class="primary" id="local-print" onclick="doPrint()">인쇄 / PDF 저장</button></div><p class="hint">PIN은 참여자 등록에서 발급한 경우에만 표시됩니다. ${x.studentURL?"온라인 QR의 로그인 PIN은 웹 교사 화면에서 발급하세요.":"활동 개요에 학생 접속 링크를 연결하면 카드에 QR이 표시됩니다."} 선택 학생만 인쇄할 수 있습니다. 인쇄 창에서 A4 세로, 배율 100%, 머리글/바닥글 해제를 선택하세요.</p><div class="line"><button onclick="document.querySelectorAll('.pick').forEach(e=>e.checked=true);preview()">전체 선택</button><button onclick="document.querySelectorAll('.pick').forEach(e=>e.checked=false);preview()">전체 해제</button></div><div>${active.filter(s=>x.pairs[s.id]).map(s=>`<label><input class="pick" type="checkbox" value="${s.id}" checked onchange="preview()">${esc(label(s.id))}</label>`).join('')}</div></div><div class="printarea" id="pages"></div>`;preview()}else if(tab==='최종 공개'){v.innerHTML=`<h2>마니또 최종 공개</h2><div class="line"><button onclick="document.documentElement.requestFullscreen?.()">전체 화면</button><button onclick="revealIndex=0;visible=false;render()">처음부터</button><button onclick="revealIndex=Math.max(0,revealIndex-1);visible=false;render()">이전</button><button class="primary" onclick="visible=true;render()">공개!</button><button onclick="revealIndex=Math.min(${Math.max(0,active.length-1)},revealIndex+1);visible=false;render()">다음</button><button onclick="allReveal()">전체 공개</button></div><div class="hero" id="reveal"><p>${revealIndex+1} / ${active.length}</p><div class="big">${esc(label(active[revealIndex]?.id))}</div><p>나를 챙겨준 비밀친구는...</p><div class="big">${visible?'🎉 '+esc(label(Object.keys(x.pairs).find(k=>x.pairs[k]===active[revealIndex]?.id))):'❔'}</div></div>`}else if(tab==='환경설정'){v.innerHTML=`<h2>환경설정</h2><label>자동 숨김 시간 (초) <input type="number" min="3" max="60" value="${x.hide}" onchange="a().hide=Math.max(3,Math.min(60,Number(this.value)||10));save()"></label><div class="line"><button onclick="changePassword()">관리자 비밀번호 변경</button><button onclick="lockTeacher()">교사 화면 잠금</button></div><p class="hint">학생 정보가 있는 데이터와 백업 파일을 다른 사람에게 공유하지 마세요.</p>`}}
+function commit(){save();render()}function newActivity(){const x=makeActivity('새 마니또 활동');activityEditor(x,()=>{db.activities.push(x);db.active=x.id;setTab('참여자 등록');save()},true)}function openActivity(id){db.active=id;revealIndex=0;setTab('활동 개요');save()}
+function openEditor(title, fields, done){
+  const dialog=$('editor');
+  const form=document.createElement('form');
+  const heading=document.createElement('h2');
+  const warning=document.createElement('p');
+  warning.setAttribute('role','alert');
+  heading.textContent=title;
+  form.append(heading);
+  for(const [name,label,type,value,required] of fields){
+    const wrapper=document.createElement('label');
+    wrapper.textContent=label;
+    const input=document.createElement(['textarea','select'].includes(type)?type:'input');
+    if(!['textarea','select'].includes(type))input.type=type;
+    input.name=name;
+    if(type==='select'){for(const [id,text] of value)input.add(new Option(text,id));}
+    else if(type==='checkbox')input.checked=!!value;else input.value=value??'';
+    input.required=!!required;
+    wrapper.append(input);
+    form.append(wrapper);
+    if(name==="roster"){const file=document.createElement("input");file.type="file";file.accept=".txt,.csv,.tsv";file.setAttribute("aria-label","TXT/CSV 명단 파일");file.onchange=async()=>{try{if(file.files[0])input.value=await readRosterFile(file.files[0])}catch(error){warning.textContent=error.message}};form.append(file)}
+  }
+  const controls=document.createElement('div');
+  controls.className='line';
+  const cancel=document.createElement('button');
+  cancel.type='button';
+  cancel.textContent='취소';
+  cancel.onclick=()=>dialog.close();
+  const saveButton=document.createElement('button');
+  saveButton.type='submit';
+  saveButton.className='primary';
+  saveButton.textContent='저장';
+  controls.append(saveButton,cancel);
+  form.append(warning,controls);
+  form.onsubmit=event=>{
+    event.preventDefault();
+    try{done(Object.fromEntries(new FormData(form)));dialog.close();}
+    catch(error){warning.textContent=error.message;}
+  };
+  dialog.replaceChildren(form);
+  dialog.showModal();
+  return form;
+}
+function activityEditor(activity,done,creating=false){
+  openEditor('활동과 날짜 설정',[
+    ['name','활동 이름','text',activity.name,true],['start','시작일','date',activity.start],
+    ['end','종료일','date',activity.end],['publicDate','공개일','date',activity.publicDate],
+    ...(creating?[['roster','참여 명단 (한 줄에 이름 하나 또는 번호, 이름, 성별)','textarea','']]:[]),
+  ],values=>{
+    if(!values.name.trim())throw Error('활동 이름을 입력하세요.');
+    if(values.start&&values.end&&values.start>values.end)throw Error('종료일은 시작일 이후로 선택하세요.');
+    const {roster,...details}=values;
+    if(creating)activity.students=parseLocalRoster(roster,[]);
+    Object.assign(activity,details,{name:details.name.trim()});
+    done();
+  });
+}
+function editActivity(id){
+  const activity=db.activities.find(item=>item.id===id);
+  activityEditor(activity,commit);
+}
+function duplicate(id){let old=db.activities.find(y=>y.id===id),x=structuredClone(old);Object.assign(x,{id:uid(),name:old.name+' (복제)',pairs:{},confirmed:{},guesses:{},locked:false});x.missions.forEach(m=>m.done=false);x.students.forEach(s=>{s.pin=null;delete s.progress});delete x.studentURL;db.activities.push(x);openActivity(x.id)}function deleteActivity(id){if(confirm('활동과 결과를 삭제할까요?')){db.activities=db.activities.filter(y=>y.id!==id);if(db.active===id)db.active=null;tab='활동 관리';commit()}}function download(n,t){let u=URL.createObjectURL(new Blob(['\ufeff'+t],{type:n.endsWith('.csv')?'text/csv;charset=utf-8':'text/plain;charset=utf-8'}));let l=document.createElement('a');l.href=u;l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}function chooseFile(accept,fn){let i=document.createElement('input');i.type='file';i.accept=accept;i.onchange=async()=>{if(i.files[0])try{await fn(await i.files[0].text())}catch(e){msg('파일 오류: '+e.message)}};i.click()}function exportBackup(){if(confirm('학생 비밀 정보가 포함됩니다. 교사만 보관하세요.'))download('마니또-백업.json',JSON.stringify(db))}function validateSaved(value){
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  const record=obj=>obj!==null&&typeof obj==='object'&&!Array.isArray(obj);
+  const pairList=items=>Array.isArray(items)&&items.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(id=>uuid.test(id)));
+  if(!value||!Array.isArray(value.activities)||!value.activities.every(x=>
+    uuid.test(x.id)&&Array.isArray(x.students)&&x.students.every(s=>uuid.test(s.id)&&Number.isSafeInteger(s.no))&&
+    record(x.rules)&&pairList(x.rules.blocked)&&pairList(x.rules.fixed)&&record(x.print)&&Array.isArray(x.missions)&&
+    record(x.pairs)&&record(x.confirmed)&&record(x.guesses)&&Number.isInteger(x.hide)
+  ))throw Error('지원하지 않는 v1 저장 파일입니다.');
+}
+function importBackup(){chooseFile('.json',async t=>{let z=JSON.parse(t);validateSaved(z);if(confirm('현재 활동을 백업 내용으로 교체할까요?')){db=z;unlocked=false;pinVault=undefined;tab='활동 관리';commit()}})}function invalidate(){let x=a();if(x.locked){msg('추첨 결과 잠금을 먼저 해제하세요.');return false}if(Object.keys(x.pairs).length&&!confirm('명단 변경 시 기존 추첨 결과와 확인 기록을 지웁니다. 계속할까요?'))return false;x.pairs={};x.confirmed={};x.guesses={};return true}function rosterFields(line){
+  const delimiter=line.includes('\t')?'\t':',';
+  const fields=[];
+  let field='',quoted=false,closed=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(quoted&&c==='"'&&line[i+1]==='"'){field+='"';i++;continue;}
+    if(c==='"'&&!quoted&&!field.trim()&&!closed){quoted=true;continue;}
+    if(c==='"'&&quoted){quoted=false;closed=true;continue;}
+    if(!quoted&&c===delimiter){fields.push(field.trim());field='';closed=false;continue;}
+    if(closed&&c.trim())throw Error('CSV 따옴표를 확인하세요.');
+    field+=c;
+  }
+  if(quoted)throw Error('CSV 따옴표를 확인하세요.');
+  fields.push(field.trim());
+  return fields;
+}
+function parseLocalRoster(raw,existing){
+  const numbers=new Set(existing.map(s=>s.no));
+  const result=[];
+  for(const line of raw.replace(/^\uFEFF/,'').split(/\r?\n/)){
+    if(!line.trim())continue;
+    const fields=rosterFields(line);
+    if(fields[0]==='번호'&&fields[1]==='이름')continue;
+    if(fields.length>4)throw Error('한 줄에 번호, 이름, 성별, 제외 순으로 입력하세요.');
+    let number=1;
+    if(fields.length>1){
+      if(!/^\d{1,4}$/.test(fields[0]))throw Error('학생 번호는 1~9999의 숫자로 입력하세요.');
+      number=Number(fields[0]);
+      if(!number||numbers.has(number))throw Error('이미 등록됐거나 잘못된 번호입니다 · '+fields[0]);
+    }else while(numbers.has(number))number++;
+    const name=fields.length===1?fields[0]:fields[1],gender=(fields[2]||'').toUpperCase();
+    if(!name)throw Error('학생 이름을 입력하세요.');
+    if(gender&&!['F','M'].includes(gender))throw Error('성별은 F, M 또는 빈칸을 사용하세요.');
+    result.push({id:uid(),no:number,name,gender,exclude:fields[3]==='1',pin:null});
+    numbers.add(number);
+  }
+  if(existing.length+result.length>100)throw Error('학생은 최대 100명까지 등록할 수 있습니다.');
+  return result;
+}
+function addBulk(){
+  try{
+    const x=a(),students=parseLocalRoster($('bulk').value,x.students);
+    if(students.length&&invalidate()){x.students.push(...students);commit();}
+  }catch(error){msg(error.message);}
+}
+function csvCell(value){
+  const text=String(value);
+  return '"'+(/^[=+@\-\t\r]/.test(text)?"'"+text:text).replace(/"/g,'""')+'"';
+}
+function saveRoster(){
+  const x=a();
+  if(!x.students.length)return msg('저장할 명단이 없습니다.');
+  const filename=x.name.replace(/[<>:"/\\|?*]/g,'_')+'-명단-'+timestamp()+'.csv';
+  download(filename,['번호,이름,성별,제외',...x.students.map(s=>[s.no,s.name,s.gender,s.exclude?'1':'0'].map(csvCell).join(','))].join('\r\n'));
+}
+async function readRosterFile(file){
+  if(file.size>100000)throw Error('명단 파일은 100KB까지 읽을 수 있습니다.');
+  const bytes=await file.arrayBuffer();
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+  catch{return new TextDecoder('euc-kr',{fatal:true}).decode(bytes);}
+}
+function resetRosterDraw(activity){
+  activity.pairs={};activity.confirmed={};activity.guesses={};activity.locked=false;
+}
+function clearRoster(){
+  const x=a();
+  if(!x.students.length)return;
+  if(!confirm('이 활동의 명단과 추첨·학생 기록을 모두 삭제할까요? 미션은 유지됩니다.'))return;
+  x.students=[];
+  x.rules.blocked=[];x.rules.fixed=[];
+  resetRosterDraw(x);
+  commit();
+  msg('명단을 모두 삭제했습니다.');
+}
+function loadList(){
+  const input=document.createElement('input');
+  input.type='file';input.accept='.txt,.csv,.tsv';
+  const x=a();
+  input.onchange=async()=>{
+    if(!input.files[0])return;
+    try{
+      const raw=await readRosterFile(input.files[0]);
+      if(a()!==x||!unlocked)return;
+      openEditor('명단 파일 불러오기',[['mode','불러오기 방식','select',
+        [['','선택하세요'],['append','기존 명단에 이어 넣기'],['replace','기존 명단 덮어쓰기']],true]],({mode})=>{
+        const students=parseLocalRoster(raw,mode==='append'?x.students:[]);
+        if(!students.length)throw Error('파일에 등록할 학생이 없습니다.');
+        if(mode==='replace'&&x.students.length&&!confirm('명단과 기존 추첨·학생 기록을 삭제하고 이 파일로 덮어쓸까요?'))return;
+        if(mode==='append'&&Object.keys(x.pairs).length&&!confirm('학생을 추가하면 기존 추첨과 추리 기록이 초기화됩니다. 계속할까요?'))return;
+        if(mode==='replace'){
+          x.students=students;
+          x.rules.blocked=[];x.rules.fixed=[];
+        }else x.students.push(...students);
+        resetRosterDraw(x);
+        commit();
+        msg('참여 명단을 '+x.students.length+'명으로 저장했습니다.');
+      });
+    }catch(error){msg('명단 파일을 읽지 못했습니다 · '+error.message);}
+  };
+  input.click();
+}
+function copyRoster(){let others=db.activities.filter(y=>y.id!==a().id);let n=prompt(others.map((y,i)=>`${i+1}. ${y.name}`).join('\n')+'\n복사할 활동 번호');let old=others[Number(n)-1];if(old&&confirm('현재 명단을 교체할까요?')&&invalidate()){a().students=old.students.map(({id,no,name,gender,exclude})=>({id,no,name,gender,exclude,pin:null}));a().rules.blocked=[];a().rules.fixed=[];commit()}}function editStudent(id){let s=person(id),n=prompt('이름',s.name),g=prompt('성별 M/F (선택)',s.gender);if(n?.trim()&&g!==null&&invalidate()){s.name=n.trim();s.gender=['M','F'].includes(g)?g:'';commit()}}function exclude(id,b){if(invalidate()){person(id).exclude=b;commit()}else render()}function removeStudent(id){if(confirm('학생을 삭제할까요?')&&invalidate()){a().students=a().students.filter(s=>s.id!==id);a().rules.blocked=a().rules.blocked.filter(p=>!p.includes(id));a().rules.fixed=a().rules.fixed.filter(p=>!p.includes(id));commit()}}function move(i,d){let s=a().students,j=i+d;if(j<0||j>=s.length)return;[s[i],s[j]]=[s[j],s[i]];commit()}function randomPIN(){
+  const bytes=new Uint8Array(16);
+  let digits='';
+  while(digits.length<10){
+    crypto.getRandomValues(bytes);
+    for(const byte of bytes){
+      if(byte<250)digits+=String(byte%10);
+      if(digits.length===10)break;
+    }
+  }
+  return digits;
+}
+const utf8=value=>new TextEncoder().encode(value);
+async function cardKey(password,salt){
+  const secret=await crypto.subtle.importKey('raw',utf8(password),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:utf8('manitto-cards:'+salt),iterations:120000,hash:'SHA-256'},
+    secret,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const bytes64=bytes=>btoa(String.fromCharCode(...bytes));
+const from64=value=>Uint8Array.from(atob(value),char=>char.charCodeAt(0));
+function cardCipher(activity,id,iv){return {name:'AES-GCM',iv,additionalData:utf8(activity.id+'|'+id)}}
+async function sealPin(activity,id,pin,key){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const result=await crypto.subtle.encrypt(cardCipher(activity,id,iv),key,utf8(pin));
+  return {iv:bytes64(iv),data:bytes64(new Uint8Array(result))};
+}
+async function printablePIN(activity,student,key=pinVault){
+  const sealed=student?.pin?.sealed;
+  if(!key||!sealed)return '';
+  const value=await crypto.subtle.decrypt(cardCipher(activity,student.id,from64(sealed.iv)),key,from64(sealed.data));
+  return new TextDecoder().decode(value);
+}
+async function issuePins(activity,students){
+  if(issuingPins||!unlocked||!pinVault)return;
+  const key=pinVault;
+  issuingPins=true;
+  try{
+    const generated=await Promise.all(students.map(async student=>{
+      const code=randomPIN(),salt=uid();
+      return {student,old:student.pin,pin:{s:salt,h:await hash(code,salt),sealed:await sealPin(activity,student.id,code,key)}};
+    }));
+    if(pinVault!==key||!db.activities.includes(activity)||students.some(s=>!activity.students.includes(s)||s.exclude))throw Error('변경 사항을 확인하고 다시 발급하세요.');
+    for(const item of generated)item.student.pin=item.pin;
+    try{await save(true);}
+    catch(error){for(const item of generated)item.student.pin=item.old;throw error;}
+    render();
+    msg(students.length+'명에게 PIN을 발급했습니다.');
+  }catch(error){msg('PIN 발급 실패 · '+error.message);}
+  finally{issuingPins=false;}
+}
+function pin(id){
+  const student=person(id);
+  if(student.exclude)return msg('참여 중인 학생만 PIN을 발급할 수 있습니다.');
+  if(student.pin&&!confirm('이 학생에게 새 PIN을 발급할까요?'))return;
+  void issuePins(a(),[student]);
+}
+function bulkPins(){
+  const x=a(),students=x.students.filter(s=>!s.exclude&&!s.pin?.sealed);
+  if(!students.length)return msg('모든 참여 학생에게 인쇄 가능한 PIN이 설정되어 있습니다.');
+  if(students.some(s=>s.pin)&&!confirm('기존 버전에서 설정한 PIN은 새 PIN으로 다시 발급됩니다. 계속할까요?'))return;
+  void issuePins(x,students);
+}
+function rule(k,b){if(a().locked){msg('잠금을 해제하세요.');render();return}a().rules[k]=b;commit()}function editRules(k){let x=a();if(x.locked)return msg('잠금을 해제하세요.');let old=x.rules[k].map(p=>p.map(id=>person(id)?.no).join('>')).join(',');let t=prompt('보내는 학생 번호>받는 학생 번호 (예: 1>2,3>4). 빈칸은 모두 삭제.',old);if(t===null)return;let pairs=t.trim()?t.split(',').map(s=>s.split('>').map(n=>x.students.find(p=>p.no===Number(n))?.id)):[];if(pairs.some(p=>p.length!==2||!p[0]||!p[1]||p[0]===p[1]))return msg('번호를 확인하세요.');x.rules[k]=pairs;commit()}function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function solve(students,r,prev,limit=700000){let ids=students.map(s=>s.id),by=Object.fromEntries(students.map(s=>[s.id,s])),fixed=new Map(),blocked=new Set(r.blocked.map(p=>p.join('|')));for(let [u,v] of r.fixed){if(!by[u]||!by[v]||fixed.has(u)&&fixed.get(u)!==v)return {error:'직접 지정 조건 충돌'};fixed.set(u,v)}let opts={};for(let u of ids){opts[u]=shuffle(ids.filter(v=>u!==v&&!blocked.has(u+'|'+v)&&(!fixed.has(u)||fixed.get(u)===v)&&(!r.cross||by[u].gender&&by[v].gender&&by[u].gender!==by[v].gender)&&(!r.previous||!prev.has(u+'|'+v))))}let p={},used=new Set(),steps=0,timeout=false;function dfs(){if(++steps>limit){timeout=true;return false}let best=null,choices;for(let u of ids){if(p[u])continue;let c=opts[u].filter(v=>!used.has(v)&&(!r.mutual||ids.length===2||p[v]!==u));if(!c.length)return false;if(!choices||c.length<choices.length){best=u;choices=c}}if(best===null)return true;for(let v of choices){p[best]=v;used.add(v);if(dfs())return true;delete p[best];used.delete(v);if(timeout)return false}return false}return dfs()?{pairs:p}:{error:timeout?'탐색 한도 초과: 제한 조건을 줄여 주세요.':'조건을 만족하는 추첨 결과가 없습니다.'}}function draw(){let x=a(),s=x.students.filter(s=>!s.exclude);if(x.locked)return msg('결과 잠금을 해제하세요.');if(s.length<2)return msg('두 명 이상 등록하세요.');if(s.length===2&&x.rules.mutual&&!confirm('2명은 서로를 뽑을 수밖에 없습니다. 계속할까요?'))return;if(Object.keys(x.pairs).length&&!confirm('기존 결과를 다시 추첨할까요?'))return;let prev=new Set();for(let old of db.activities.filter(y=>y.id!==x.id)){for(let [u,v] of Object.entries(old.pairs)){let su=old.students.find(s=>s.id===u),sv=old.students.find(s=>s.id===v);let nu=s.find(s=>s.id===u)||s.find(s=>s.name===su?.name&&s.no===su?.no),nv=s.find(s=>s.id===v)||s.find(s=>s.name===sv?.name&&s.no===sv?.no);if(nu&&nv)prev.add(nu.id+'|'+nv.id)}}let result=solve(s,x.rules,prev);if(result.error)return msg(result.error);x.pairs=result.pairs;x.confirmed={};x.guesses={};commit();msg('추첨 완료! 모든 참여자가 한 명씩 연결되었습니다.')}function toggleLock(){let x=a();if(!Object.keys(x.pairs).length)return msg('먼저 추첨하세요.');if(x.locked&&!confirm('잠금을 해제할까요?'))return;x.locked=!x.locked;commit()}
+async function studentCheck(){let x=a(),id=$('student').value,s=person(id),p=$('pinInput').value;$('pinInput').value='';if(!s||!x.pairs[id])return msg('아직 추첨되지 않았습니다.');if(!s.pin)return msg('교사에게 개인 PIN 설정을 요청하세요.');if(await hash(p,s.pin.s)!==s.pin.h)return msg('PIN이 올바르지 않습니다.');if(tab==='비밀친구 확인'){$('secret').textContent=label(x.pairs[id]);$('secretActions').innerHTML='<button onclick="render()">확인 완료 · 숨기기</button>';x.confirmed[id]=true;save();clearTimeout(timer);timer=setTimeout(render,x.hide*1000)}else{let opts=x.students.filter(s=>!s.exclude&&s.id!==id).map(s=>`<option value="${s.id}">${esc(label(s.id))}</option>`).join('');$('secret').textContent='누가 나를 챙겨줄까요?';$('secretActions').innerHTML=`<select id="guess">${opts}</select><input id="reason" placeholder="예상 이유"><button onclick="saveGuess('${id}')">저장</button>`}}function saveGuess(id){a().guesses[id]={id:$('guess').value,reason:$('reason').value};save();render();msg('추리 결과 저장 완료')}function addMission(title=''){
+  const activity=a();
+  missionEditor({title,content:title,date:'',done:false},mission=>{activity.missions.push(mission);commit();});
+}
+function presetMission(){addMission($('preset').value)}function randomMission(){addMission(shuffle([...names])[0])}function missionEditor(mission,done){
+  const today=koreaToday();
+  const historical=mission.existing&&(!mission.date||mission.date<today);
+  const form=openEditor('미션 수행 기간 설정',[
+    ['title','미션 제목','text',mission.title,true],['content','미션 내용','textarea',mission.content],
+    ['date','미션 시작일','date',historical?'':(mission.date||today),!historical],
+    ['endDate','미션 종료일 (선택)','date',historical?'':mission.endDate],
+  ],values=>{
+    if(!values.title.trim())throw Error('미션 제목을 입력하세요.');
+    if(historical&&!values.date&&!values.endDate){values.date=mission.date||'';values.endDate=mission.endDate||'';}
+    else{
+      if(!values.date||values.date<koreaToday())throw Error('미션 시작일은 오늘 이후로 선택하세요.');
+      if(values.endDate&&values.endDate<values.date)throw Error('종료일은 시작일과 같거나 이후여야 합니다.');
+    }
+    const {existing,...original}=mission;
+    done({...original,...values,title:values.title.trim()});
+  });
+  const hint=document.createElement('p');hint.className='hint';
+  hint.textContent=historical?'기존 일정 '+missionPeriodText(mission)+' · 날짜를 비워 두면 기존 일정을 유지합니다.':
+    '종료일을 비워 두면 시작일 하루 동안 진행합니다.';
+  form.elements.endDate.closest('label').after(hint);
+  const updateLimits=()=>{
+    const minimum=koreaToday(),start=form.elements.date,end=form.elements.endDate;
+    start.min=minimum;
+    end.min=start.value>minimum?start.value:minimum;
+    start.required=!historical||!!end.value;
+  };
+  form.elements.date.oninput=updateLimits;
+  form.elements.endDate.oninput=updateLimits;
+  updateLimits();
+}
+function editMission(i){
+  const activity=a();
+  missionEditor({...activity.missions[i],existing:true},mission=>{activity.missions[i]=mission;commit();});
+}
+function duplicateMission(i){
+  const activity=a();
+  missionEditor({...activity.missions[i],date:'',endDate:'',done:false},mission=>{activity.missions.push(mission);commit();});
+}
+function printSettings(){let p=a().print,t=prompt('카드 제목',p.title),n=prompt('추가 안내 문구',p.note);if(t!==null&&n!==null){p.title=t;p.note=n;save();preview()}}async function preview(reuseOrder=false){
+  const view=$('pages'),x=a(),job=++printRevision;
+  const ids=[...document.querySelectorAll('.pick:checked')].map(input=>input.value);
+  const order=$('order').value;
+  if(order==='이름순')ids.sort((a,b)=>person(a).name.localeCompare(person(b).name,'ko'));
+  else if(order==='무작위순'){
+    if(reuseOrder&&window.ticketOrder?.length===ids.length&&window.ticketOrder.every(id=>ids.includes(id)))ids.splice(0,ids.length,...window.ticketOrder);
+    else shuffle(ids);
+  }else ids.sort((a,b)=>person(a).no-person(b).no);
+  window.ticketOrder=[...ids];
+  try{
+    const pins=await Promise.all(ids.map(id=>printablePIN(x,person(id))));
+    if(job!==printRevision||!unlocked||view!==$('pages'))return false;
+    const url=activityURL(x.studentURL);
+    const qr=url?'<img alt="학생 활동 QR" src="qr?url='+encodeURIComponent(url)+'">':'';
+    const design=({'기본형':'','캐릭터형':'green','비밀 편지형':'pink','흑백 절약형':'gray'})[x.print.design]||'';
+    const pages=[];
+    for(let i=0;i<ids.length;i+=8){
+      const cards=ids.slice(i,i+8).map((id,j)=>'<div class="ticket '+design+(qr?' with-qr':'')+'"><div>'+
+        '<div class="mini">'+esc(x.print.title)+' · '+esc(x.name)+'</div><div>'+esc(label(id))+' 학생에게</div>'+
+        '<div class="mini">내가 챙겨줄 비밀친구는</div><b>'+esc(label(x.pairs[id]))+'</b>'+
+        (pins[i+j]?'<div class="mini">'+(qr?'오프라인 ':'개인 ')+'PIN <code>'+esc(pins[i+j])+'</code></div>':'')+
+        '<div class="mini">'+esc(x.print.note)+'</div></div>'+qr+'</div>');
+      pages.push('<div class="sheet">'+cards.join('')+'</div>');
+    }
+    view.innerHTML=pages.join('')||'<p>선택된 추첨 결과가 없습니다.</p>';
+    return ids.length>0;
+  }catch{if(job===printRevision){view.innerHTML='';msg('PIN 인쇄 정보를 열지 못했습니다. 해당 학생의 PIN을 다시 설정하세요.');}return false;}
+}
+function printView(){
+  document.body.classList.add('printing');
+  try{window.print();}
+  finally{document.body.classList.remove('printing');}
+}
+async function doPrint(){
+  if(!document.querySelector('.pick:checked'))return msg('인쇄할 학생을 선택하세요.');
+  if(!confirm('선택한 학생의 비밀 카드를 인쇄할까요?'))return;
+  const button=$('local-print');
+  button.disabled=true;
+  try{
+    if(!await preview(true))return;
+    await Promise.all([...$('pages').querySelectorAll('img')].map(image=>image.decode()));
+    if(unlocked&&tab==='결과 인쇄')printView();
+  }catch{msg('QR 코드를 불러오지 못했습니다. 접속 링크를 확인하세요.');}
+  finally{button.disabled=false;}
+}
+function allReveal(){if(!confirm('전체 결과를 공개할까요?'))return;let x=a();$('reveal').innerHTML='<table><tr><th>챙겨준 학생</th><th>챙김 받은 학생</th></tr>'+Object.entries(x.pairs).map(([u,v])=>`<tr><td>${esc(label(u))}</td><td>${esc(label(v))}</td></tr>`).join('')+'</table>'}async function changePassword(){
+  if(issuingPins)return msg('PIN 발급을 먼저 마쳐 주세요.');
+  const p=prompt('현재 비밀번호');
+  if(p===null||await hash(p,db.admin.s)!==db.admin.h)return msg('비밀번호 오류');
+  const n=prompt('새 비밀번호 (4자 이상)');
+  if(!n||n.length<4)return;
+  const old=pinVault,admin=db.admin,s=uid(),changes=[];
+  try{
+    const key=await cardKey(n,s);
+    for(const activity of db.activities)for(const student of activity.students){
+      if(!student.pin?.sealed)continue;
+      const code=await printablePIN(activity,student,old);
+      changes.push({student,before:student.pin.sealed,after:await sealPin(activity,student.id,code,key)});
+    }
+    const h=await hash(n,s);
+    if(pinVault!==old||issuingPins)return msg('현재 상태를 확인하고 다시 시도하세요.');
+    db.admin={s,h};
+    for(const item of changes)item.student.pin.sealed=item.after;
+    try{await save(true);}
+    catch(error){db.admin=admin;for(const item of changes)item.student.pin.sealed=item.before;throw error;}
+    pinVault=key;
+    msg('관리자 비밀번호를 변경했습니다.');
+  }catch(error){msg('비밀번호 변경 실패 · '+error.message);}
+}
+async function quit(){if(!confirm('프로그램을 종료할까요?'))return;await pending;await fetch('exit',{method:'POST'});document.body.innerHTML='<main><h2>프로그램이 종료되었습니다.</h2><p>이 브라우저 탭을 닫으세요.</p></main>'}document.addEventListener('keydown',e=>{if(tab!=='최종 공개'||!unlocked||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;let max=a().students.filter(s=>!s.exclude).length-1;if(['ArrowRight','PageDown'].includes(e.key)){revealIndex=Math.min(max,revealIndex+1);visible=false}else if(['ArrowLeft','PageUp'].includes(e.key)){revealIndex=Math.max(0,revealIndex-1);visible=false}else if(e.code==='Space'){visible=true}else return;e.preventDefault();render()});(async()=>{try{let r=await fetch('data');if(!r.ok)throw Error('데이터 읽기 실패');let z=await r.json();if(z){validateSaved(z);db=z}render();fetch('settings').then(r=>r.json()).then(settings=>{if(settings.onlineURL){const link=$('online');link.href=settings.onlineURL;link.hidden=false}}).catch(()=>{})}catch(e){msg(e.message)}})();
+</script></html>
+

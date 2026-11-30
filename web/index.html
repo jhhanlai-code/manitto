@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data:; style-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="theme-color" content="#f5f2fc">
+  <title>우리 반 비밀친구</title>
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="bar">
+      <a href="./" class="brand" aria-label="우리 반 비밀친구 교사 페이지"><span aria-hidden="true">✉</span> 우리 반 비밀친구</a>
+      <button type="button" class="secondary" id="logout" hidden>로그아웃</button>
+    </div>
+  </header>
+  <main id="main">
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="app"><p>불러오는 중…</p></div>
+  </main>
+  <section id="print-area" hidden aria-label="비밀 카드 인쇄 미리보기"></section>
+  <dialog id="card-dialog"></dialog>
+</body>
+</html>
