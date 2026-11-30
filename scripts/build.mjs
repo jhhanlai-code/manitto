@@ -13,6 +13,7 @@ const url = (process.env.MANITTO_SUPABASE_URL ?? '').trim().replace(/\/$/, '');
 const key = (process.env.MANITTO_SUPABASE_KEY ?? '').trim();
 const captcha = (process.env.MANITTO_TURNSTILE_SITE_KEY ?? '').trim();
 const hosted = process.env.MANITTO_REQUIRE_CONFIG === 'true';
+const setupPreview = process.env.MANITTO_SETUP_PREVIEW === 'true';
 
 function publicKey(value) {
   if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(value)) return true;
@@ -25,12 +26,12 @@ function publicKey(value) {
 if ((hosted || url || key) && (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !publicKey(key))) {
   throw new Error('Set the hosted Supabase project URL and a publishable or legacy anon key.');
 }
-if ((hosted && !captcha) || (captcha && !/^[A-Za-z0-9_-]{12,100}$/.test(captcha))) {
+if ((hosted && !setupPreview && !captcha) || (captcha && !/^[A-Za-z0-9_-]{12,100}$/.test(captcha))) {
   throw new Error('Set the public Turnstile site key for the hosted build.');
 }
 
 await mkdir(dest, { recursive: true });
-const settings = 'export const config = ' + JSON.stringify({ url, key, captcha }) + ';';
+const settings = 'export const config = ' + JSON.stringify({ url, key, captcha, setupPreview }) + ';';
 const bundle = await rollup({
   input: path.join(root, 'web', 'app.js'),
   plugins: [{

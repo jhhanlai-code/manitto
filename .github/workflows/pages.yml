@@ -3,6 +3,11 @@ name: 마니또 GitHub Pages
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      preview:
+        description: 'Publish the setup page while sign-in is being configured'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,6 +56,7 @@ jobs:
       - run: npm run build
         env:
           MANITTO_REQUIRE_CONFIG: 'true'
+          MANITTO_SETUP_PREVIEW: ${{ inputs.preview }}
           MANITTO_SUPABASE_URL: ${{ vars.MANITTO_SUPABASE_URL }}
           MANITTO_SUPABASE_KEY: ${{ vars.MANITTO_SUPABASE_KEY }}
           MANITTO_TURNSTILE_SITE_KEY: ${{ vars.MANITTO_TURNSTILE_SITE_KEY }}

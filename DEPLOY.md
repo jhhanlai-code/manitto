@@ -39,7 +39,7 @@
    | MANITTO_SUPABASE_KEY | Supabase 공개 Publishable key 또는 anon 키 |
    | MANITTO_TURNSTILE_SITE_KEY | Cloudflare Turnstile 공개 Site Key |
 
-4. 기본 브랜치에서 **Actions → 마니또 GitHub Pages → Run workflow**를 실행합니다. PR에서는 테스트만 실행되고, 배포는 기본 브랜치에서 수동 시작합니다. 빌드는 공개 설정이 빠지면 게시를 중단합니다. Pages 작업은 contents: read, pages: write, id-token: write를 사용하며 dist만 게시합니다.
+4. 기본 브랜치에서 **Actions → 마니또 GitHub Pages → Run workflow**를 실행합니다. 운영 배포는 세 가지 공개 설정값을 검증합니다. 인증 설정 전에 URL만 확인하려면 준비 화면 옵션을 선택할 수 있습니다. 준비 화면에서는 교사·학생 로그인 요청을 보내지 않습니다. PR에서는 테스트만 실행되고, 배포는 기본 브랜치에서 수동 시작합니다. Pages 작업은 contents: read, pages: write, id-token: write를 사용하며 dist만 게시합니다.
 5. 성공한 작업의 페이지 주소를 교사 페이지로 사용합니다. 학생 페이지 주소는 각 활동에서 자동으로 만들어집니다. URL에는 활동 ID가 있고 PIN과 이름은 포함되지 않습니다.
 
 [GitHub Pages 사용자 지정 워크플로](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
